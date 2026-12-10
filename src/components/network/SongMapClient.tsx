@@ -22,6 +22,7 @@ import DiscoveryTray from "@/components/network/DiscoveryTray";
 import GraphLoader from "@/components/network/GraphLoader";
 import NeighborhoodHighlight from "@/components/network/NeighborhoodHighlight";
 import SongInspector from "@/components/network/SongInspector";
+import { SpotifyLogo } from "@/components/ui/SpotifyTrackLink";
 import { useMapDiscovery } from "@/hooks/useMapDiscovery";
 import { useSongGraph } from "@/hooks/useSongGraph";
 import { buildPlaybackQueue } from "@/lib/network/buildPlaybackQueue";
@@ -368,6 +369,11 @@ export default function SongMapClient({
           ? `${stats.nodeCount.toLocaleString()} songs · ${stats.edgeCount.toLocaleString()} relationships · ${stats.neighborhoodCount} neighborhoods${stats.isolatedNodeCount > 0 ? ` · ${stats.isolatedNodeCount} islands` : ""}`
           : `${graph.order.toLocaleString()} liked songs · scroll to zoom`}
       </div>
+      {graph.order > 0 && (
+        <div className="pointer-events-none absolute left-3 top-24 rounded-md bg-black/75 p-3">
+          <SpotifyLogo />
+        </div>
+      )}
 
       {!similarityGraph && (
         <GraphLoader error={graphError} progress={progress} stage={stage} />

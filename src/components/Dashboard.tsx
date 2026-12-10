@@ -4,6 +4,7 @@ import { useSpotifyLibrary } from "@/hooks/useSpotifyLibrary";
 import { useVibePlaylists } from "@/hooks/useVibePlaylists";
 import { usePlayer } from "@/components/PlayerProvider";
 import { Button } from "@/components/ui/Button";
+import SpotifyTrackLink from "@/components/ui/SpotifyTrackLink";
 import SongNetwork from "@/components/SongNetwork";
 import { AudioWaveform, Globe, Loader2, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
@@ -18,7 +19,7 @@ type GeminiCacheEntry = {
 
 export default function Dashboard() {
     const { songs, isLoading, isLoadingMore, hasMore, progress, total, loadMore, loadAll, promoteSavedTrack } = useSpotifyLibrary();
-    const { isActive, isPaused, playTrack, togglePlay, nextTrack, previousTrack } = usePlayer();
+    const { currentTrack, isActive, isPaused, playTrack, togglePlay, nextTrack, previousTrack } = usePlayer();
     const [selectedSong, setSelectedSong] = useState<EnrichedTrack | null>(null);
     const [viewMode, setViewMode] = useState<"recommends" | "sort" | "network">("network");
     const observerTarget = useRef<HTMLDivElement | null>(null);
@@ -223,31 +224,35 @@ export default function Dashboard() {
                         </div> */}
                         {songs.map((song) => (
                             <div key={song.id} className="group bg-zinc-900/30 rounded-md overflow-hidden transition-colors">
-                                <div className="grid grid-cols-[30%_70%] min-h-24">
+                                <div className="grid min-h-24 sm:grid-cols-[30%_70%]">
                                     {/* Left Column: Song Info */}
-                                    <div
-                                        onClick={() => handleSongClick(song)}
-                                        className={`flex items-start p-3 cursor-pointer hover:bg-zinc-800/50 transition-colors h-full ${selectedSong?.id === song.id ? "bg-zinc-800/80" : ""}`}
-                                    >
-                                        <div
-                                            role="img"
-                                            aria-label={`${song.album.name} cover`}
-                                            className="mr-4 h-16 w-16 shrink-0 rounded bg-zinc-800 bg-cover bg-center shadow-sm"
-                                            style={song.album.images[2]?.url ? { backgroundImage: `url(${song.album.images[2].url})` } : undefined}
-                                        />
-                                        <div className="flex-1 min-w-0 overflow-hidden">
-                                            <p className={`font-medium truncate ${selectedSong?.id === song.id ? "text-green-400" : "text-zinc-200"}`}>{song.name}</p>
-                                            <p className="text-sm text-zinc-500 truncate">
-                                                {song.artists.map(a => a.name).join(", ")}
-                                            </p>
-                                            {song.genres && song.genres.length > 0 && (
-                                                <div className="flex gap-1 mt-1 overflow-hidden">
-                                                    {song.genres.slice(0, 2).map(g => (
-                                                        <span key={g} className="text-[10px] text-zinc-500 bg-zinc-900 px-1.5 py-0.5 rounded-full whitespace-nowrap">{g}</span>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
+                                    <div className={`flex min-w-0 flex-col p-3 h-full ${selectedSong?.id === song.id ? "bg-zinc-800/80" : ""}`}>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSongClick(song)}
+                                            className="flex w-full items-start rounded-md text-left transition-colors hover:bg-zinc-800/50"
+                                        >
+                                            <span
+                                                role="img"
+                                                aria-label={`${song.album.name} cover`}
+                                                className="mr-4 h-16 w-16 shrink-0 rounded bg-zinc-800 bg-cover bg-center shadow-sm"
+                                                style={song.album.images[2]?.url ? { backgroundImage: `url(${song.album.images[2].url})` } : undefined}
+                                            />
+                                            <span className="min-w-0 flex-1 overflow-hidden">
+                                                <span className={`block truncate font-medium ${selectedSong?.id === song.id ? "text-green-400" : "text-zinc-200"}`}>{song.name}</span>
+                                                <span className="block truncate text-sm text-zinc-500">
+                                                    {song.artists.map(a => a.name).join(", ")}
+                                                </span>
+                                                {song.genres && song.genres.length > 0 && (
+                                                    <span className="mt-1 flex gap-1 overflow-hidden">
+                                                        {song.genres.slice(0, 2).map(g => (
+                                                            <span key={g} className="text-[10px] text-zinc-500 bg-zinc-900 px-1.5 py-0.5 rounded-full whitespace-nowrap">{g}</span>
+                                                        ))}
+                                                    </span>
+                                                )}
+                                            </span>
+                                        </button>
+                                        <SpotifyTrackLink track={song} />
                                     </div>
 
                                     {/* Right Column: Recommendations */}
@@ -264,36 +269,40 @@ export default function Dashboard() {
                                                 {cachedSuggestionsMap[song.id].map((suggestion: SpotifyTrack) => (
                                                     <div
                                                         key={suggestion.id}
-                                                        className="flex flex-col justify-center min-w-[140px] h-20 p-2 bg-zinc-900/80 rounded-md cursor-pointer hover:bg-zinc-800 transition-all group relative shrink-0"
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            void playTrack(suggestion.uri).catch((playbackError) => {
-                                                                console.error("Could not start Spotify playback", playbackError);
-                                                            });
-                                                        }}
+                                                        className="flex min-w-[140px] shrink-0 flex-col rounded-md bg-zinc-900/80 p-2"
                                                     >
-                                                        <div className="flex items-center gap-2 mb-1">
+                                                        <button
+                                                            type="button"
+                                                            aria-label={`Play ${suggestion.name}`}
+                                                            className="group/play relative flex min-h-10 items-center gap-2 rounded-md text-left"
+                                                            onClick={() => {
+                                                                void playTrack(suggestion.uri).catch((playbackError) => {
+                                                                    console.error("Could not start Spotify playback", playbackError);
+                                                                });
+                                                            }}
+                                                        >
                                                             {suggestion.album.images[2] && (
-                                                                <div
+                                                                <span
                                                                     role="img"
                                                                     aria-label={`${suggestion.name} cover`}
-                                                                    className="h-8 w-8 rounded bg-zinc-800 bg-cover bg-center shadow-sm"
+                                                                    className="h-8 w-8 shrink-0 rounded bg-zinc-800 bg-cover bg-center shadow-sm"
                                                                     style={{ backgroundImage: `url(${suggestion.album.images[2].url})` }}
                                                                 />
                                                             )}
-                                                            <div className="overflow-hidden">
-                                                                <p className="text-xs font-medium text-zinc-300 group-hover:text-white truncate">
+                                                            <span className="overflow-hidden">
+                                                                <span className="block truncate text-xs font-medium text-zinc-300">
                                                                     {suggestion.name}
-                                                                </p>
-                                                                <p className="text-[10px] text-zinc-500 truncate">
+                                                                </span>
+                                                                <span className="block truncate text-[10px] text-zinc-500">
                                                                     {suggestion.artists.map((artist) => artist.name).join(", ")}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 rounded-md">
-                                                                <Play className="w-6 h-6 fill-white text-white drop-shadow-md" />
-                                                            </div>
-                                                        </div>
+                                                                </span>
+                                                            </span>
+                                                            <span className="absolute inset-0 flex items-center justify-center rounded-md bg-black/20 opacity-0 transition-opacity group-hover/play:opacity-100 group-focus-visible/play:opacity-100">
+                                                                <Play aria-hidden="true" className="h-6 w-6 fill-white text-white drop-shadow-md" />
+                                                            </span>
+                                                        </button>
+                                                        <SpotifyTrackLink track={suggestion} />
+                                                    </div>
                                                     ))}
                                                 </div>
 
@@ -494,6 +503,7 @@ export default function Dashboard() {
                 <Button variant="ghost" size="icon" onClick={nextTrack} disabled={!isActive} className="hover:text-white text-zinc-400">
                     <SkipForward className="h-5 w-5" />
                 </Button>
+                {isActive && currentTrack && <SpotifyTrackLink track={currentTrack} />}
             </div>
         </div >
     );
