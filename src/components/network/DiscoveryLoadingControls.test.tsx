@@ -22,7 +22,7 @@ const candidate: DiscoveryCandidate = {
   score: 0.8,
   status: "unseen",
   track: makeTrack(
-    "candidate-track",
+    "1234567890mnopqrstuvwx",
     "Candidate Song",
     "candidate-artist",
     "Candidate Artist",
@@ -66,6 +66,8 @@ describe("discovery loading controls", () => {
     );
 
     expect(tray).toContain('aria-label="Discovery in progress"');
+    expect(tray).toContain(`href="https://open.spotify.com/track/${candidate.track.id}"`);
+    expect(tray).toContain('aria-label="Open Candidate Song on Spotify (opens in a new tab)"');
     expect(tray).not.toContain('aria-label="Cancel discovery"');
     expect(tray).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Discovery in progress"/);
     expect(tray.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(8);

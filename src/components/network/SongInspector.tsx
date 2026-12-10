@@ -1,5 +1,6 @@
 import { HeartPlus, ListPlus, Play, X } from "lucide-react";
 import Image from "next/image";
+import SpotifyTrackLink from "@/components/ui/SpotifyTrackLink";
 import type { EnrichedTrack } from "@/hooks/useSpotifyLibrary";
 import type {
   ClusterProfile,
@@ -91,6 +92,10 @@ export default function SongInspector({
             <X className="h-4 w-4" />
           </button>
         )}
+      </div>
+
+      <div className="mt-1">
+        <SpotifyTrackLink track={activeTrack} />
       </div>
 
       {candidate && (

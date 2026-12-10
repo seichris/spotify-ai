@@ -9,6 +9,7 @@ import {
   ThumbsUp,
   X,
 } from "lucide-react";
+import SpotifyTrackLink from "@/components/ui/SpotifyTrackLink";
 import type {
   CandidateSaveState,
   DiscoveryCandidate,
@@ -127,6 +128,9 @@ export default function DiscoveryTray({
                   <p className="truncate text-[11px] text-zinc-500">
                     {candidate.track.artists.map((artist) => artist.name).join(", ")}
                   </p>
+                  <div className="mt-1">
+                    <SpotifyTrackLink track={candidate.track} />
+                  </div>
                 </div>
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-zinc-400">
